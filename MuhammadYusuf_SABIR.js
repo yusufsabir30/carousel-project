@@ -334,7 +334,7 @@
             heartIcon.classList.toggle("favorited", newFavoriteState);
         };
 
-        // Elemanları birleştir
+        // Elementleri birleştir
         cardElement.appendChild(imageElement);
         cardElement.appendChild(nameElement);
         cardElement.appendChild(priceWrapper);
@@ -450,5 +450,6 @@
 
     // Yükle
     loadProducts();
+
 
 })();
