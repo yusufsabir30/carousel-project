@@ -1,5 +1,5 @@
-(function() {
-    
+(function () {
+
     // Sabit Keyler ve URL'ler
     const API_URL = "https://gist.githubusercontent.com/sevindi/8bcbde9f02c1d4abe112809c974e1f49/raw/9bf93b58df623a9b16f1db721cd0a7a539296cf0/products.json";
     const EB_DOMAIN = "https://www.e-bebek.com";
@@ -13,26 +13,32 @@
         var isHomePage = currentPath === "/" && !/\/[A-Za-z0-9]/.test(currentPath);
         return isHomePage;
     }
-    // Ana sayfa değilse wrong page
+
+    // Ana sayfa değilse çık
     if (!checkHomePage()) {
         console.log("wrong page");
         return;
     }
 
-    // Fiyatları sayıya çevir ve formatla
+    // Fiyatları sayıya çevir
     function parsePrice(price) {
         if (price === null || price === undefined) return null;
-        var cleanPrice = typeof price === "number" ? price : parseFloat(String(price).replace(/[^\d.,-]/g, "").replace(",", "."));
+        var cleanPrice = typeof price === "number"
+            ? price
+            : parseFloat(String(price).replace(/[^\d.,-]/g, "").replace(",", "."));
         return isNaN(cleanPrice) ? null : cleanPrice;
     }
 
     function formatPrice(price) {
         var parsedPrice = parsePrice(price);
         if (parsedPrice === null) return "0,00 ₺";
-        return parsedPrice.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
+        return parsedPrice.toLocaleString("tr-TR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " ₺";
     }
 
-    // Eksik URL'yi tamamla, domain ekle
+    // Eksik URL'yi tamamla
     function makeFullUrl(url) {
         if (!url) return null;
         if (/^https?:\/\//i.test(url)) return url;
@@ -47,7 +53,7 @@
         return "unknown:" + Math.random().toString(36).slice(2);
     }
 
-    // Verileri LocalStorage'den oku 
+    // LocalStorage işlemleri
     function getFromStorage(key, defaultValue) {
         try {
             var data = localStorage.getItem(key);
@@ -57,17 +63,14 @@
         }
     }
 
-    // Verileri LocalStorage'e kaydet
     function saveToStorage(key, value) {
         try {
             localStorage.setItem(key, JSON.stringify(value));
-        } catch (e) {
-            // Hata durumunda sessiz kal
-        }
+        } catch (e) {}
     }
 
-    // Cache temizleme fonksiyonu
-    window.clearCarouselCache = function() {
+    // Cache temizleme
+    window.clearCarouselCache = function () {
         localStorage.removeItem(LOCAL_STORAGE_KEY);
         localStorage.removeItem(FAVORITES_KEY);
         console.log("🗑️ Carousel cache temizlendi. Sayfayı yenileyin.");
@@ -79,136 +82,135 @@
 
     function addToFavorites(key, isAdd) {
         var favoriteSet = new Set(favorites);
-        if (isAdd) {
-            favoriteSet.add(key);
-        } else {
-            favoriteSet.delete(key);
-        }
+        if (isAdd) favoriteSet.add(key);
+        else favoriteSet.delete(key);
         favorites = Array.from(favoriteSet);
         saveToStorage(FAVORITES_KEY, favorites);
     }
-    // Favori mi
+
     function isFavorite(key) {
         return favorites.includes(key);
     }
 
-    // CSS stilleri ekle
+    // CSS stilleri
     function addCarouselStyles() {
         if (document.getElementById("carousel-styles")) return;
-        
         var styleElement = document.createElement("style");
         styleElement.id = "carousel-styles";
         styleElement.textContent = `
-            #custom-carousel { 
-                margin: 20px 0; 
-                font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif; 
+            #custom-carousel {
+                margin: 20px 0;
+                font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;
+                position: relative;
+                z-index: 1;
+                background: #fff;
+                clear: both;
             }
-            #custom-carousel .carousel-title { 
-                font-size: 24px; 
-                font-weight: 700; 
-                margin: 0 0 16px 0; 
-                padding: 0 16px; 
-                color: #333; 
+            #custom-carousel .carousel-title {
+                font-size: 24px;
+                font-weight: 700;
+                margin: 0 0 16px 0;
+                padding: 0 16px;
+                color: #333;
             }
-            .carousel-wrapper { 
-                position: relative; 
-                overflow: hidden; 
-                padding: 0 16px; 
+            .carousel-wrapper {
+                position: relative;
+                overflow: hidden;
+                padding: 0 16px;
             }
-            .carousel-container { 
-                display: flex; 
-                gap: 12px; 
-                transition: transform .3s ease; 
-                overflow-x: auto; 
-                scroll-behavior: smooth; 
-                padding-bottom: 12px; 
-                scrollbar-width: thin; 
-                scrollbar-color: #ccc transparent; 
+            .carousel-container {
+                display: flex;
+                gap: 12px;
+                transition: transform .3s ease;
+                overflow-x: auto;
+                scroll-behavior: smooth;
+                padding-bottom: 12px;
+                scrollbar-width: thin;
+                scrollbar-color: #ccc transparent;
             }
             .carousel-container::-webkit-scrollbar { height: 6px; }
-            .carousel-container::-webkit-scrollbar-thumb { 
-                background: #ccc; 
-                border-radius: 3px; 
+            .carousel-container::-webkit-scrollbar-thumb {
+                background: #ccc;
+                border-radius: 3px;
             }
-            .product-card { 
-                min-width: 200px; 
-                max-width: 200px; 
-                border: 1px solid #eee; 
-                border-radius: 12px; 
-                padding: 14px; 
-                background: #fff; 
-                position: relative; 
-                cursor: pointer; 
-                transition: box-shadow .25s ease, transform .2s ease; 
-                flex-shrink: 0; 
-                box-sizing: border-box; 
+            .product-card {
+                min-width: 200px;
+                max-width: 200px;
+                border: 1px solid #eee;
+                border-radius: 12px;
+                padding: 14px;
+                background: #fff;
+                position: relative;
+                cursor: pointer;
+                transition: box-shadow .25s ease, transform .2s ease;
+                flex-shrink: 0;
+                box-sizing: border-box;
             }
-            .product-card:hover { 
-                box-shadow: 0 6px 18px rgba(0,0,0,.08); 
-                transform: translateY(-2px); 
+            .product-card:hover {
+                box-shadow: 0 6px 18px rgba(0,0,0,.08);
+                transform: translateY(-2px);
             }
-            .product-image { 
-                width: 100%; 
-                height: 170px; 
-                object-fit: contain; 
-                border-radius: 8px; 
-                margin-bottom: 10px; 
-                background: #fafafa; 
+            .product-image {
+                width: 100%;
+                height: 170px;
+                object-fit: contain;
+                border-radius: 8px;
+                margin-bottom: 10px;
+                background: #fafafa;
             }
-            .product-name { 
-                font-size: 14px; 
-                line-height: 1.35; 
-                color: #333; 
-                margin: 8px 0; 
-                height: 38px; 
-                overflow: hidden; 
-                display: -webkit-box; 
-                -webkit-line-clamp: 2; 
-                -webkit-box-orient: vertical; 
+            .product-name {
+                font-size: 14px;
+                line-height: 1.35;
+                color: #333;
+                margin: 8px 0;
+                height: 38px;
+                overflow: hidden;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
             }
-            .price-container { 
-                display: flex; 
-                align-items: center; 
-                flex-wrap: wrap; 
-                gap: 8px; 
-                margin-top: 6px; 
+            .price-container {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: 6px;
             }
-            .original-price { 
-                text-decoration: line-through; 
-                color: #9aa; 
-                font-size: 13px; 
+            .original-price {
+                text-decoration: line-through;
+                color: #9aa;
+                font-size: 13px;
             }
-            .current-price { 
-                color: #e60012; 
-                font-weight: 700; 
-                font-size: 16px; 
+            .current-price {
+                color: #e60012;
+                font-weight: 700;
+                font-size: 16px;
             }
-            .discount-amount { 
-                color: #27ae60; 
-                font-size: 12px; 
-                font-weight: 600; 
+            .discount-amount {
+                color: #27ae60;
+                font-size: 12px;
+                font-weight: 600;
             }
-            .heart-icon { 
-                position: absolute; 
-                top: 12px; 
-                right: 12px; 
-                font-size: 18px; 
-                cursor: pointer; 
-                transition: transform .2s ease; 
-                z-index: 2; 
-                width: 32px; 
-                height: 32px; 
-                display: flex; 
-                align-items: center; 
-                justify-content: center; 
-                border-radius: 50%; 
-                background: rgba(255,255,255,.95); 
-                box-shadow: 0 2px 8px rgba(0,0,0,.08); 
-                color: #ccc; 
+            .heart-icon {
+                position: absolute;
+                top: 12px;
+                right: 12px;
+                font-size: 18px;
+                cursor: pointer;
+                transition: transform .2s ease;
+                z-index: 2;
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                background: rgba(255,255,255,.95);
+                box-shadow: 0 2px 8px rgba(0,0,0,.08);
+                color: #ccc;
             }
             .heart-icon:hover { transform: scale(1.1); }
             .heart-icon.favorited { color: #ff7a00; }
-            
             .product-image.placeholder {
                 background: linear-gradient(135deg, #f5f5f5 0%, #eeeeee 100%);
                 display: flex;
@@ -218,53 +220,36 @@
                 font-size: 12px;
                 text-align: center;
             }
-
-            @media (max-width: 768px) {
-                #custom-carousel .carousel-title { padding: 0 12px; font-size: 20px; }
-                .carousel-wrapper { padding: 0 12px; }
-                .product-card { min-width: 160px; max-width: 160px; padding: 12px; }
-                .product-image { height: 140px; }
-            }
-            @media (max-width: 480px) {
-                .carousel-container { gap: 10px; }
-                .product-card { min-width: 140px; max-width: 140px; padding: 10px; }
-                .product-image { height: 120px; }
-                .heart-icon { width: 28px; height: 28px; font-size: 16px; }
-            }
         `;
         document.head.appendChild(styleElement);
     }
 
-    // Ürünlerin kartını oluştur
+    // Ürün kartı
     function createProductCard(product) {
         var productKey = getProductKey(product);
         var productUrl = makeFullUrl(product && product.url);
-        var productName = product && product.name ? product.name : "Ürün adı mevcut değil";
+        var productName = product?.name || "Ürün adı mevcut değil";
 
-        var currentPrice = parsePrice(product && product.price);
-        var originalPrice = parsePrice(product && product.original_price);
+        var currentPrice = parsePrice(product?.price);
+        var originalPrice = parsePrice(product?.original_price);
 
-        // Ana kart
         var cardElement = document.createElement("div");
         cardElement.className = "product-card";
         cardElement.setAttribute("role", "button");
         cardElement.setAttribute("tabindex", "0");
-        
-        // Tıklayınca yeni sekmede aç
-        cardElement.onclick = function(e) {
+
+        cardElement.onclick = function (e) {
             if (e.target.closest(".heart-icon")) return;
             if (productUrl) window.open(productUrl, "_blank");
         };
 
-        // Ürün resmi
         var imageElement = document.createElement("div");
         imageElement.className = "product-image placeholder";
         imageElement.textContent = "Ürün Resmi";
-        
-        // Resmi yükle
-        if (product && product.img) {
+
+        if (product?.img) {
             var realImage = new Image();
-            realImage.onload = function() {
+            realImage.onload = function () {
                 var imgTag = document.createElement("img");
                 imgTag.className = "product-image";
                 imgTag.src = this.src;
@@ -272,21 +257,16 @@
                 imgTag.alt = productName;
                 imageElement.replaceWith(imgTag);
             };
-            realImage.onerror = function() {
-                // Hata olursa placeholder kalsın
-            };
             realImage.src = makeFullUrl(product.img);
         }
 
-        // Ürün adı
         var nameElement = document.createElement("div");
         nameElement.className = "product-name";
         nameElement.textContent = productName;
 
-        // Fiyat kısmını oluştur
         var priceWrapper = document.createElement("div");
         priceWrapper.className = "price-container";
-        
+
         if (currentPrice !== null && originalPrice !== null && currentPrice !== originalPrice) {
             var originalPriceEl = document.createElement("span");
             originalPriceEl.className = "original-price";
@@ -317,33 +297,27 @@
             priceWrapper.appendChild(noPriceEl);
         }
 
-        // Kalp ikonu
         var heartIcon = document.createElement("span");
         heartIcon.className = "heart-icon";
-        heartIcon.setAttribute("aria-label", "Favorilere ekle");
         heartIcon.innerHTML = "&#10084;";
-        
-        if (isFavorite(productKey)) {
-            heartIcon.classList.add("favorited");
-        }
+        if (isFavorite(productKey)) heartIcon.classList.add("favorited");
 
-        heartIcon.onclick = function(e) {
+        heartIcon.onclick = function (e) {
             e.stopPropagation();
-            var newFavoriteState = !isFavorite(productKey);
-            addToFavorites(productKey, newFavoriteState);
-            heartIcon.classList.toggle("favorited", newFavoriteState);
+            var newState = !isFavorite(productKey);
+            addToFavorites(productKey, newState);
+            heartIcon.classList.toggle("favorited", newState);
         };
 
-        // Elementleri birleştir
         cardElement.appendChild(imageElement);
         cardElement.appendChild(nameElement);
         cardElement.appendChild(priceWrapper);
         cardElement.appendChild(heartIcon);
-        
+
         return cardElement;
     }
 
-    // Carousel'i oluşturma
+    // Carousel oluştur
     function renderCarousel(products) {
         var existingCarousel = document.getElementById("custom-carousel");
         if (existingCarousel) existingCarousel.remove();
@@ -363,7 +337,7 @@
         var containerElement = document.createElement("div");
         containerElement.className = "carousel-container";
 
-        products.forEach(function(product) {
+        products.forEach(function (product) {
             containerElement.appendChild(createProductCard(product));
         });
 
@@ -374,82 +348,43 @@
         insertCarouselToPage(carouselRoot);
     }
 
-    // Carousel'i sayfaya ekle
+    // Carousel sayfaya ekle
     function insertCarouselToPage(carouselElement) {
-        var possibleSelectors = [
-            ".homepage-slider",
-            ".main-banner",
-            ".hero-section",
-            ".home-hero",
-            ".homepage .hero",
-            ".main-slider",
-            ".swiper-container",
-            ".swiper",
-            "section[role='banner']"
-        ];
-        
-        var targetElement = null;
-        
-        for (var i = 0; i < possibleSelectors.length; i++) {
-            var element = document.querySelector(possibleSelectors[i]);
-            if (element && element.parentElement) {
-                targetElement = element.parentElement;
-                element.insertAdjacentElement("afterend", carouselElement);
-                return;
-            }
+        var h2Target = document.querySelector("div.banner__titles > h2");
+        if (h2Target) {
+            h2Target.parentElement.insertAdjacentElement("beforebegin", carouselElement);
+            return;
         }
-
-        // Alternatif yerleştirme
-        targetElement = document.querySelector("main") || 
-                      document.querySelector(".container") || 
-                      document.querySelector("#content") || 
-                      document.body;
-                      
-        if (targetElement.firstChild) {
-            targetElement.insertBefore(carouselElement, targetElement.firstChild);
-        } else {
-            targetElement.appendChild(carouselElement);
-        }
+        var mainContent = document.querySelector('main') || document.querySelector('.container') || document.body;
+        mainContent.appendChild(carouselElement);
     }
 
     // Ürünleri yükle
     function loadProducts() {
         var cachedData = getFromStorage(LOCAL_STORAGE_KEY);
-        
-        // Cache'den kontrol et
-        if (cachedData && 
-            cachedData.version === CACHE_VERSION && 
-            Array.isArray(cachedData.items) && 
+        if (cachedData &&
+            cachedData.version === CACHE_VERSION &&
+            Array.isArray(cachedData.items) &&
             cachedData.items.length > 0) {
             renderCarousel(cachedData.items);
             return;
         }
 
-        // API'den yükle
-        fetch(API_URL, { 
-            method: "GET", 
-            cache: "no-store" 
-        })
-        .then(function(response) {
-            if (!response.ok) {
-                throw new Error("HTTP " + response.status);
-            }
-            return response.json();
-        })
-        .then(function(products) {
-            saveToStorage(LOCAL_STORAGE_KEY, { 
-                version: CACHE_VERSION, 
-                items: products 
+        fetch(API_URL, { method: "GET", cache: "no-store" })
+            .then(function (response) {
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                return response.json();
+            })
+            .then(function (products) {
+                saveToStorage(LOCAL_STORAGE_KEY, { version: CACHE_VERSION, items: products });
+                renderCarousel(products);
+            })
+            .catch(function (error) {
+                console.error("Ürünler alınamadı:", error);
             });
-            renderCarousel(products);
-        })
-        .catch(function(error) {
-            console.error("Ürünler alınamadı:", error);
-        });
     }
 
-    // Yükle
+    // Başlat
     loadProducts();
-
 
 })();
